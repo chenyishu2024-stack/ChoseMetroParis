@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>地铁抽签</title>
-<meta name="theme-color" content="#f3efe6">
+<meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -24,30 +24,36 @@
     </header>
 
     <div id="idle" hidden>
-      <button id="btn-draw" class="draw-btn" type="button">抽一站</button>
-      <p class="hint" id="remaining"></p>
+      <button id="btn-draw" class="draw-btn" type="button">
+        <img src="art/draw-circle.svg" alt="">
+        <span>抽一站</span>
+      </button>
+      <p class="hint center" id="remaining"></p>
     </div>
 
     <div id="current" hidden>
-      <div class="plaque"><span id="plaque-name"></span></div>
+      <p class="label" id="current-date"></p>
+      <div class="plaque" data-sketch="box" data-seed="plaque"><span id="plaque-name"></span></div>
       <div class="badges" id="current-lines"></div>
-      <p class="meta" id="current-date"></p>
       <div class="actions">
-        <button id="btn-arrive" class="primary" type="button">我到了，点亮</button>
-        <a id="map-link" class="secondary" target="_blank" rel="noopener">在地图里看</a>
+        <button id="btn-arrive" class="primary" type="button" data-sketch="fill" data-seed="arrive"><span id="arrive-label">我到了，点亮</span></button>
+        <a id="map-link" class="secondary" target="_blank" rel="noopener" data-sketch="box" data-seed="map"><img class="icon" src="art/pin.svg" alt="">地图</a>
       </div>
       <p class="status" id="status" role="status" aria-live="polite"></p>
       <p class="hint">抽到哪去哪：这一站点亮之后，才能抽下一站。</p>
     </div>
 
     <div id="lit" hidden>
-      <div class="plaque lit"><span id="lit-name"></span></div>
+      <p class="label" id="lit-label"></p>
+      <div class="plaque" data-sketch="box" data-seed="plaque-lit">
+        <span id="lit-name"></span>
+        <img class="stamp" src="art/star-lit.svg" alt="已点亮">
+      </div>
       <div class="badges" id="lit-lines"></div>
-      <p class="lit-title" id="lit-title"></p>
       <p class="meta" id="lit-dates"></p>
       <div class="actions">
-        <button id="btn-next" class="primary" type="button">抽下一站</button>
-        <a class="secondary" href="#achievements">看成就</a>
+        <button id="btn-next" class="primary" type="button" data-sketch="fill" data-seed="next"><span>抽下一站</span></button>
+        <a class="secondary" href="#achievements" data-sketch="box" data-seed="to-ach">看成就</a>
       </div>
     </div>
   </section>
@@ -57,7 +63,7 @@
       <h1>成就</h1>
       <p class="sub" id="ach-progress"></p>
     </header>
-    <div class="bar"><div id="ach-bar"></div></div>
+    <div class="bar" id="ach-bar" data-sketch="bar" data-seed="bar" data-progress="0"></div>
     <p id="ach-empty" class="hint">还没有抽过站。</p>
     <ul id="ach-list" class="cards"></ul>
 
@@ -65,13 +71,13 @@
       <h2>备份</h2>
       <p class="hint">记录只存在这台设备的浏览器里。隔一阵导出一次；换手机、清了浏览器数据，都可以导回来。</p>
       <div class="actions">
-        <button id="btn-export" class="secondary" type="button">导出备份</button>
-        <label class="secondary">导入备份<input type="file" id="file-import" accept="application/json,.json" hidden></label>
+        <button id="btn-export" class="secondary" type="button" data-sketch="box" data-seed="export">导出备份</button>
+        <label class="secondary" data-sketch="box" data-seed="import">导入备份<input type="file" id="file-import" accept="application/json,.json" hidden></label>
       </div>
       <p class="status" id="import-msg" role="status" aria-live="polite"></p>
       <div class="actions" id="import-confirm" hidden>
-        <button id="btn-import-ok" class="primary" type="button">用备份覆盖</button>
-        <button id="btn-import-cancel" class="secondary" type="button">取消</button>
+        <button id="btn-import-ok" class="primary" type="button" data-sketch="fill" data-seed="import-ok"><span>用备份覆盖</span></button>
+        <button id="btn-import-cancel" class="secondary" type="button" data-sketch="box" data-seed="import-cancel">取消</button>
       </div>
     </section>
 
@@ -79,11 +85,12 @@
   </section>
 </main>
 
-<nav class="tabs">
-  <a href="#draw" data-tab="draw">抽签</a>
-  <a href="#achievements" data-tab="achievements">成就</a>
+<nav class="tabs" data-sketch="topline" data-seed="tabs">
+  <a href="#draw" data-tab="draw"><span data-sketch="underline" data-seed="tab-draw">抽签</span></a>
+  <a href="#achievements" data-tab="achievements"><span data-sketch="underline" data-seed="tab-ach">成就</span></a>
 </nav>
 
+<script src="sketch.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

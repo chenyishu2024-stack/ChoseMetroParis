@@ -93,17 +93,33 @@ function center(station) {
   ];
 }
 
-function fillBadges(el, lines) {
+// An uneven, hand-drawn-looking round: the same badge always gets the same shape.
+function wobblyRadius(seed) {
+  let h = 2166136261;
+  for (const c of seed) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); }
+  const v = () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return 42 + ((h >>> 0) % 17); };
+  return `${v()}% ${v()}% ${v()}% ${v()}% / ${v()}% ${v()}% ${v()}% ${v()}%`;
+}
+
+function fillBadges(el, lines, seed = '') {
   el.replaceChildren(...lines.map((id) => {
     const b = document.createElement('span');
     b.className = 'badge';
     b.textContent = id;
     const l = LINE[id];
-    b.style.background = l ? l.color : '#bbb';
+    b.style.background = l ? l.color : '#ddd';
     b.style.color = l ? l.text : '#000';
+    b.style.borderRadius = wobblyRadius(`${seed}/${id}`);
     b.title = `${id} 号线`;
     return b;
   }));
+}
+
+function progressLine(el, lit, total) {
+  const m = document.createElement('span');
+  m.className = 'mono';
+  m.textContent = `${lit} / ${total}`;
+  el.replaceChildren('已点亮 ', m);
 }
 
 /* ---------- actions ---------- */
@@ -148,10 +164,11 @@ function arrive() {
     return;
   }
   const btn = $('btn-arrive');
+  const label = $('arrive-label');
   btn.disabled = true;
-  btn.textContent = '定位中…';
+  label.textContent = '定位中…';
   status.textContent = '';
-  const done = () => { btn.disabled = false; btn.textContent = '我到了，点亮'; };
+  const done = () => { btn.disabled = false; label.textContent = '我到了，点亮'; };
 
   navigator.geolocation.getCurrentPosition((pos) => {
     done();
@@ -241,12 +258,11 @@ function cancelImport() {
 function render() {
   const total = DATA.stations.length;
   const lit = litDraws();
-  const progress = `已点亮 ${lit.length} / ${total}`;
   const c = current();
   const justLit = !c && lastLitId ? state.draws.find((d) => d.id === lastLitId) : null;
 
   // draw view
-  $('draw-progress').textContent = progress;
+  progressLine($('draw-progress'), lit.length, total);
   $('idle').hidden = !!c || !!justLit;
   $('current').hidden = !c;
   $('lit').hidden = !justLit;
@@ -260,8 +276,8 @@ function render() {
   if (c) {
     $('current').classList.toggle('rolling', rolling);
     if (!rolling) $('plaque-name').textContent = c.name;
-    fillBadges($('current-lines'), c.lines);
-    $('current-date').textContent = `抽中于 ${fmtDate(c.drawnAt)}`;
+    fillBadges($('current-lines'), c.lines, c.id);
+    $('current-date').textContent = `抽中 · ${fmtDate(c.drawnAt)}`;
     const st = BY_ID[c.id];
     if (st) {
       const [lat, lon] = center(st);
@@ -271,15 +287,17 @@ function render() {
 
   if (justLit) {
     $('lit-name').textContent = justLit.name;
-    fillBadges($('lit-lines'), justLit.lines);
-    $('lit-title').textContent = `点亮了 · 第 ${lit.length} 站`;
+    fillBadges($('lit-lines'), justLit.lines, justLit.id);
+    $('lit-label').textContent = `点亮 · 第 ${lit.length} 站`;
     $('lit-dates').textContent = `抽中 ${fmtDate(justLit.drawnAt)} · 点亮 ${fmtDate(justLit.arrivedAt)}`;
     $('btn-next').hidden = remaining().length === 0;
   }
 
   // achievements view
-  $('ach-progress').textContent = progress;
-  $('ach-bar').style.width = `${(lit.length / total) * 100}%`;
+  progressLine($('ach-progress'), lit.length, total);
+  const bar = $('ach-bar');
+  bar.dataset.progress = String(lit.length / total);
+  Sketch.refresh(bar);
   $('ach-empty').hidden = state.draws.length > 0;
 
   const order = new Map(
@@ -289,40 +307,37 @@ function render() {
     .sort((a, b) => b.drawnAt.localeCompare(a.drawnAt))
     .map((d) => card(d, order.get(d.id)));
   $('ach-list').replaceChildren(...cards);
+  Sketch.scan();
 }
 
 function card(d, num) {
+  const lit = d.arrivedAt !== null;
   const li = document.createElement('li');
-  li.className = d.arrivedAt ? 'card' : 'card pending';
+  li.className = lit ? 'card' : 'card pending';
+  li.dataset.sketch = lit ? 'box' : 'dashed';
+  li.dataset.seed = d.id;
 
-  const stripe = document.createElement('div');
-  stripe.className = 'stripe';
-  stripe.replaceChildren(...d.lines.map((id) => {
-    const s = document.createElement('span');
-    s.style.background = LINE[id] ? LINE[id].color : '#bbb';
-    return s;
-  }));
+  const mark = document.createElement('img');
+  mark.className = 'mark';
+  mark.src = lit ? 'art/star-lit.svg' : 'art/star-empty.svg';
+  mark.alt = lit ? '已点亮' : '未点亮';
 
-  const body = document.createElement('div');
-  body.className = 'body';
   const n = document.createElement('div');
   n.className = 'num';
-  n.textContent = d.arrivedAt ? `No. ${num}` : '待前往';
+  n.textContent = lit ? `No. ${num}` : '待前往';
   const name = document.createElement('div');
   name.className = 'name';
   name.textContent = d.name;
   const badges = document.createElement('div');
   badges.className = 'badges small';
-  fillBadges(badges, d.lines);
+  fillBadges(badges, d.lines, d.id);
   const dates = document.createElement('div');
   dates.className = 'dates';
-  dates.textContent = d.arrivedAt
+  dates.textContent = lit
     ? `抽中 ${fmtDate(d.drawnAt)}\n点亮 ${fmtDate(d.arrivedAt)}`
     : `抽中 ${fmtDate(d.drawnAt)}`;
-  dates.style.whiteSpace = 'pre-line';
-  body.append(n, name, badges, dates);
 
-  li.append(stripe, body);
+  li.append(mark, n, name, badges, dates);
   return li;
 }
 

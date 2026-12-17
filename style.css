@@ -1,0 +1,138 @@
+:root {
+  --bg: #f3efe6;
+  --card: #fbf9f4;
+  --ink: #1c1c1c;
+  --muted: #74706a;
+  --rule: #ddd6c8;
+  --navy: #1d2b5e;
+  --gold: #d6a91c;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Noto Sans SC", sans-serif;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+
+main {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 24px 20px calc(96px + var(--safe-b));
+}
+
+[hidden] { display: none !important; }
+
+.top { margin-bottom: 28px; }
+h1 { font-size: 22px; margin: 0; letter-spacing: .02em; }
+h2 { font-size: 16px; margin: 0 0 6px; }
+.sub { margin: 2px 0 0; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.hint { color: var(--muted); font-size: 13px; margin: 14px 0 0; }
+.meta { color: var(--muted); font-size: 14px; margin: 10px 0 0; text-align: center; }
+.status { font-size: 14px; margin: 14px 0 0; min-height: 1.5em; }
+
+/* draw button */
+#idle { text-align: center; padding-top: 32px; }
+#idle .hint { text-align: center; }
+.draw-btn {
+  width: 188px; height: 188px; border-radius: 50%;
+  border: 0; background: var(--navy); color: #fff;
+  font: inherit; font-size: 26px; font-weight: 600; letter-spacing: .08em;
+  box-shadow: 0 0 0 6px var(--bg), 0 0 0 8px var(--navy);
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.draw-btn:active { transform: scale(.97); }
+
+/* station name plate */
+.plaque {
+  background: var(--navy); color: #fff;
+  border: 3px solid #fff; border-radius: 10px;
+  box-shadow: 0 0 0 3px var(--navy);
+  padding: 22px 16px; margin: 6px 3px 0;
+  text-align: center; font-weight: 600;
+  font-size: clamp(22px, 7vw, 32px); line-height: 1.2;
+  min-height: 1.2em; overflow-wrap: anywhere;
+  transition: box-shadow .4s ease;
+}
+.plaque.lit {
+  box-shadow: 0 0 0 3px var(--navy), 0 0 0 7px var(--gold), 0 6px 28px rgba(214, 169, 28, .45);
+}
+#current.rolling .badges,
+#current.rolling .meta,
+#current.rolling .actions,
+#current.rolling .status,
+#current.rolling .hint { visibility: hidden; }
+
+.lit-title { text-align: center; font-size: 18px; font-weight: 600; margin: 18px 0 0; }
+
+/* line badges */
+.badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 16px; }
+.badge {
+  min-width: 28px; height: 28px; padding: 0 6px; border-radius: 14px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.badges.small { justify-content: flex-start; gap: 4px; margin-top: 6px; }
+.badges.small .badge { min-width: 22px; height: 22px; font-size: 12px; padding: 0 5px; }
+
+/* buttons */
+.actions { display: flex; gap: 10px; margin-top: 24px; flex-wrap: wrap; }
+.actions > * { flex: 1 1 0; }
+.primary, .secondary {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 0 16px; border-radius: 10px;
+  font: inherit; font-size: 16px; font-weight: 600; text-decoration: none;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.primary { background: var(--navy); color: #fff; border: 0; }
+.secondary { background: transparent; color: var(--navy); border: 1.5px solid var(--navy); }
+.primary:disabled { opacity: .5; cursor: default; }
+
+/* achievements */
+.bar { height: 6px; background: var(--rule); border-radius: 3px; overflow: hidden; margin: -16px 0 22px; }
+#ach-bar { height: 100%; width: 0; background: var(--gold); }
+
+.cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.card {
+  background: var(--card); border: 1px solid var(--rule); border-radius: 10px;
+  overflow: hidden; display: flex; flex-direction: column;
+}
+.card .stripe { display: flex; height: 6px; }
+.card .stripe span { flex: 1; }
+.card .body { padding: 10px 12px 12px; }
+.card .num { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.card .name { font-weight: 600; font-size: 15px; line-height: 1.25; margin-top: 2px; overflow-wrap: anywhere; }
+.card .dates { font-size: 12px; color: var(--muted); margin-top: 8px; font-variant-numeric: tabular-nums; }
+.card.pending { background: transparent; border-style: dashed; }
+.card.pending .stripe { filter: grayscale(1); opacity: .35; }
+.card.pending .badge { filter: grayscale(1); opacity: .45; }
+.card.pending .name { color: var(--muted); }
+
+.backup { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.backup .actions { margin-top: 14px; }
+
+footer { margin-top: 36px; font-size: 12px; color: var(--muted); }
+
+/* tab bar */
+.tabs {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  display: flex; justify-content: center;
+  background: rgba(243, 239, 230, .94);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  border-top: 1px solid var(--rule);
+  padding-bottom: var(--safe-b);
+}
+.tabs a {
+  flex: 0 1 240px; text-align: center; padding: 14px 0 12px;
+  color: var(--muted); text-decoration: none; font-size: 15px; font-weight: 600;
+  -webkit-tap-highlight-color: transparent;
+}
+.tabs a.active { color: var(--navy); box-shadow: inset 0 2px 0 var(--navy); }
+
+@media (prefers-reduced-motion: reduce) {
+  .plaque { transition: none; }
+}

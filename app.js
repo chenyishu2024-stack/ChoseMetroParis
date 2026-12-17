@@ -198,7 +198,7 @@ function arrive() {
 
 async function exportBackup() {
   const json = JSON.stringify({ ...state, exportedAt: new Date().toISOString() }, null, 2);
-  const name = `metrodraw-backup-${fmtDate(new Date().toISOString())}.json`;
+  const name = `choosemetro-backup-${fmtDate(new Date().toISOString())}.json`;
   const file = new File([json], name, { type: 'application/json' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try { await navigator.share({ files: [file], title: name }); return; }
